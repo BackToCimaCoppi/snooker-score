@@ -233,6 +233,17 @@ async function launchChromeCDP() {
   };
 }
 
+function assertValidPng180(buf, label) {
+  const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.ok(buf.length >= 24, `${label} PNG too small (${buf.length} bytes)`);
+  assert.equal(buf.subarray(0, 8).equals(PNG_SIG), true, `${label} invalid PNG signature`);
+  assert.equal(buf.subarray(12, 16).toString('ascii'), 'IHDR', `${label} missing IHDR chunk`);
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  assert.equal(width, 180, `${label} expected width 180, got ${width}`);
+  assert.equal(height, 180, `${label} expected height 180, got ${height}`);
+}
+
 function verifyStaticPwaAssets() {
   const indexHtml = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
   assert.match(indexHtml, /name="apple-mobile-web-app-capable"\s+content="yes"/);
@@ -243,6 +254,7 @@ function verifyStaticPwaAssets() {
   assert.ok(touchIconMatch && touchIconMatch[1], 'index.html must declare apple-touch-icon with href');
   const touchIconPath = path.resolve(REPO_ROOT, touchIconMatch[1]);
   assert.ok(fs.existsSync(touchIconPath), `Missing apple-touch-icon file: ${touchIconMatch[1]}`);
+  assertValidPng180(fs.readFileSync(touchIconPath), 'local apple-touch-icon.png');
 
   const favIconMatch = indexHtml.match(/<link[^>]*rel="icon"[^>]*href="([^"]+)"[^>]*>/i)
     || indexHtml.match(/<link[^>]*href="([^"]+)"[^>]*rel="icon"[^>]*>/i);
@@ -322,7 +334,8 @@ async function runLocalVerification(screenshotsDir) {
     })`);
     assert.deepEqual(snap, { p0Score: '18', p0Break: '8', reds: '5' });
 
-    // 截常规三段式主界面图（AC-09 图1）
+    // 截常规三段式主界面图（等临时 toast 自动隐藏后截图，避免截图遮挡底排按钮文字，AC-09 图1）
+    await new Promise((r) => setTimeout(r, 1700));
     const shotMain = path.join(screenshotsDir, '01-landscape-main.png');
     await browser.screenshot(shotMain);
 
@@ -563,6 +576,12 @@ async function runPublicVerification(publicUrl, screenshotsDir) {
   assert.equal(resp.status, 200, `Expected HTTP 200 from ${publicUrl}, got ${resp.status}`);
   const html = await resp.text();
   assert.match(html, /斯诺克 1v1 横屏记分牌/);
+
+  const iconUrl = new URL('icons/apple-touch-icon.png', publicUrl).toString();
+  const iconResp = await fetch(iconUrl, { redirect: 'follow' });
+  assert.equal(iconResp.status, 200, `Expected HTTP 200 from ${iconUrl}, got ${iconResp.status}`);
+  const iconBuf = Buffer.from(await iconResp.arrayBuffer());
+  assertValidPng180(iconBuf, 'public apple-touch-icon.png');
 
   const browser = await launchChromeCDP();
   try {
