@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="斯诺克记分" />
+  <meta name="theme-color" content="#127042" id="meta-theme-color" />
+  <title>斯诺克 1v1 横屏记分牌</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-theme="bright-green">
+  <main class="app-shell" id="app-shell">
+    <!-- 左翼：选手 1 顶天立地巨型比分 -->
+    <section class="score-wing" id="wing-0" data-player="0" role="button" tabindex="0" aria-label="选手1记分卡，点击切换球权">
+      <div class="wing-corner-top">
+        <span class="wing-name">
+          <span class="turn-dot" aria-hidden="true"></span>
+          <span id="p0-name">阿鲁</span>
+        </span>
+        <span class="wing-frames">胜 <strong id="p0-frames">0</strong></span>
+      </div>
+      <div class="mega-score" id="p0-score">0</div>
+      <div class="wing-corner-bottom">
+        <span class="cur-b">单杆 <strong id="p0-break">0</strong></span>
+        <span>最高 <strong id="p0-high">0</strong></span>
+      </div>
+    </section>
+
+    <!-- 中央：独立隔离操控台 -->
+    <section class="center-console" aria-label="中央控制台">
+      <!-- 1. 顶段：紧凑赛况信息舱 -->
+      <div class="status-block" id="status-block">
+        <div class="status-row-top">
+          <div class="reds-pill">
+            <span class="red-dot" id="status-red-dot" aria-hidden="true"></span>
+            <span id="status-reds-label">红 <strong id="reds-count">15</strong></span>
+            <button type="button" class="mini-pm" id="btn-reds-dec" aria-label="剩余红球减一">−</button>
+            <button type="button" class="mini-pm" id="btn-reds-inc" aria-label="剩余红球加一">+</button>
+          </div>
+          <div class="tiny-tools">
+            <button type="button" class="tiny-chip" id="btn-wake" aria-label="屏幕常亮开关">常亮</button>
+            <button type="button" class="tiny-chip theme-chip" id="btn-theme" aria-label="一键切换皮肤">皮肤</button>
+          </div>
+        </div>
+        <div class="status-row-bot" id="status-metrics">
+          <span>台面剩 <strong id="points-remaining">147</strong></span>
+          <span>·</span>
+          <span>分差 <strong id="score-diff">0</strong></span>
+          <span>·</span>
+          <span id="snooker-status">未超分</span>
+        </div>
+      </div>
+
+      <!-- 2. 中段：4列 × 2行 加分彩球区（7球 + 自由球+1） -->
+      <div class="balls-pad" id="balls-pad" aria-label="彩球计分区">
+        <button type="button" class="ball-cell" data-ball="red" id="ball-red" aria-label="红球 1分">
+          <span class="ball b-red">1</span>
+          <span class="b-cap" id="cap-red">红</span>
+        </button>
+        <button type="button" class="ball-cell" data-ball="yellow" id="ball-yellow" aria-label="黄球 2分">
+          <span class="mini-target" hidden>目标</span>
+          <span class="ball b-yellow">2</span>
+          <span class="b-cap">黄</span>
+        </button>
+        <button type="button" class="ball-cell" data-ball="green" id="ball-green" aria-label="绿球 3分">
+          <span class="mini-target" hidden>目标</span>
+          <span class="ball b-green">3</span>
+          <span class="b-cap">绿</span>
+        </button>
+        <button type="button" class="ball-cell" data-ball="brown" id="ball-brown" aria-label="棕球 4分">
+          <span class="mini-target" hidden>目标</span>
+          <span class="ball b-brown">4</span>
+          <span class="b-cap">棕</span>
+        </button>
+        <button type="button" class="ball-cell" data-ball="blue" id="ball-blue" aria-label="蓝球 5分">
+          <span class="mini-target" hidden>目标</span>
+          <span class="ball b-blue">5</span>
+          <span class="b-cap">蓝</span>
+        </button>
+        <button type="button" class="ball-cell" data-ball="pink" id="ball-pink" aria-label="粉球 6分">
+          <span class="mini-target" hidden>目标</span>
+          <span class="ball b-pink">6</span>
+          <span class="b-cap">粉</span>
+        </button>
+        <button type="button" class="ball-cell" data-ball="black" id="ball-black" aria-label="黑球 7分">
+          <span class="mini-target" hidden>目标</span>
+          <span class="ball b-black">7</span>
+          <span class="b-cap">黑</span>
+        </button>
+        <button type="button" class="ball-cell" id="btn-free-ball" aria-label="自由球 加1分不扣红">
+          <span class="free-btn"><strong>+1</strong><span>自由球</span></span>
+          <span class="b-cap">不扣红</span>
+        </button>
+      </div>
+
+      <!-- 3. 底段：实战快捷操作区 -->
+      <div class="ops-stack">
+        <button type="button" class="op-main" id="btn-switch-turn">换人 / 结束本杆</button>
+        <div class="op-grid">
+          <button type="button" class="op-btn foul" id="btn-foul">犯规 +4~7</button>
+          <button type="button" class="op-btn" id="btn-undo">撤销 <span class="undo-num" id="undo-count">0</span></button>
+        </div>
+        <div class="op-grid">
+          <button type="button" class="op-btn" id="btn-frame-menu">结算 / 重开</button>
+          <button type="button" class="op-btn" id="btn-settings">设置 / 让分</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右翼：选手 2 顶天立地巨型比分 -->
+    <section class="score-wing" id="wing-1" data-player="1" role="button" tabindex="0" aria-label="选手2记分卡，点击切换球权">
+      <div class="wing-corner-top">
+        <span class="wing-name">
+          <span class="turn-dot" aria-hidden="true"></span>
+          <span id="p1-name">对手</span>
+        </span>
+        <span class="wing-frames">胜 <strong id="p1-frames">0</strong></span>
+      </div>
+      <div class="mega-score" id="p1-score">0</div>
+      <div class="wing-corner-bottom">
+        <span class="cur-b">单杆 <strong id="p1-break">0</strong></span>
+        <span>最高 <strong id="p1-high">0</strong></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 竖屏引导遮罩（附逃生按钮） -->
+  <div class="portrait-guard" id="portrait-guard" hidden>
+    <div class="portrait-card">
+      <div class="rotate-icon" aria-hidden="true">📱↻</div>
+      <h2>请将手机横屏使用</h2>
+      <p>本记分牌专为横屏球房远看设计，横置后左右比分将放大至满屏高度。</p>
+      <button type="button" class="modal-btn cancel" id="btn-dismiss-portrait">仍继续查看</button>
+    </div>
+  </div>
+
+  <!-- 犯规快捷弹窗 -->
+  <div class="modal-backdrop" id="modal-foul" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="foul-title">
+      <div class="modal-head">
+        <h3 id="foul-title">记录犯规</h3>
+        <span id="foul-summary">罚分加给对手</span>
+      </div>
+      <div class="foul-points-grid" id="foul-points-grid">
+        <button type="button" class="foul-pt selected" data-foul-pts="4"><strong>+4</strong><span>基础罚分</span></button>
+        <button type="button" class="foul-pt" data-foul-pts="5"><strong>+5</strong><span>蓝球犯规</span></button>
+        <button type="button" class="foul-pt" data-foul-pts="6"><strong>+6</strong><span>粉球犯规</span></button>
+        <button type="button" class="foul-pt" data-foul-pts="7"><strong>+7</strong><span>黑球犯规</span></button>
+      </div>
+      <div class="modal-options-row">
+        <div class="seg-group">
+          <span>本次进袋红球</span>
+          <div class="seg-pills" id="foul-reds-pills">
+            <button type="button" class="seg-pill selected" data-foul-reds="0">0</button>
+            <button type="button" class="seg-pill" data-foul-reds="1">1</button>
+            <button type="button" class="seg-pill" data-foul-reds="2">2</button>
+            <button type="button" class="seg-pill" data-foul-reds="3">3</button>
+          </div>
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="foul-keep-turn" />
+          <span>对手要求重打（不换人）</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn cancel" data-close-modal="modal-foul">取消</button>
+        <button type="button" class="modal-btn confirm" id="btn-foul-confirm">确认罚 +4 分</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算 / 重开本局弹窗 -->
+  <div class="modal-backdrop" id="modal-frame" hidden>
+    <div class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="frame-modal-title">
+      <div class="modal-head">
+        <h3 id="frame-modal-title">本局操作</h3>
+        <span id="frame-modal-desc">可随时点「撤销」回退</span>
+      </div>
+      <div class="frame-actions-grid" id="frame-normal-actions">
+        <button type="button" class="modal-choice primary" id="btn-conclude-frame">
+          <strong id="conclude-frame-title">结算本局</strong>
+          <span id="conclude-frame-sub">高分方胜局 +1 并开下一局</span>
+        </button>
+        <button type="button" class="modal-choice" id="btn-restart-frame">
+          <strong>重开本局</strong>
+          <span>不改胜局数，按当前局制重置台面</span>
+        </button>
+      </div>
+      <div class="tie-picker" id="frame-tie-picker" hidden>
+        <p class="tie-hint">当前比分打平！请选择本局获胜方，或取消继续争黑：</p>
+        <div class="frame-actions-grid">
+          <button type="button" class="modal-choice primary" id="btn-tie-win-0"><strong id="tie-name-0">阿鲁 获胜</strong></button>
+          <button type="button" class="modal-choice primary" id="btn-tie-win-1"><strong id="tie-name-1">对手 获胜</strong></button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn cancel" data-close-modal="modal-frame">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置 / 局制 / 让分 / 新比赛弹窗 -->
+  <div class="modal-backdrop" id="modal-settings" hidden>
+    <div class="modal-card settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <h3 id="settings-title">比赛设置</h3>
+        <span id="settings-theme-label">当前皮肤：亮翠台呢</span>
+      </div>
+      <div class="settings-grid">
+        <div class="setting-field">
+          <label for="input-p0-name">左侧选手名</label>
+          <input type="text" id="input-p0-name" maxlength="16" autocomplete="off" />
+        </div>
+        <div class="setting-field">
+          <label for="input-p1-name">右侧选手名</label>
+          <input type="text" id="input-p1-name" maxlength="16" autocomplete="off" />
+        </div>
+        <div class="setting-field">
+          <label for="input-p0-handicap">左侧开局让分</label>
+          <input type="number" id="input-p0-handicap" min="0" max="999" inputmode="numeric" />
+        </div>
+        <div class="setting-field">
+          <label for="input-p1-handicap">右侧开局让分</label>
+          <input type="number" id="input-p1-handicap" min="0" max="999" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="modal-options-row">
+        <div class="seg-group">
+          <span>红球局制</span>
+          <div class="seg-pills" id="settings-reds-pills">
+            <button type="button" class="seg-pill" data-init-reds="15">15红</button>
+            <button type="button" class="seg-pill" data-init-reds="10">10红</button>
+            <button type="button" class="seg-pill" data-init-reds="6">6红</button>
+          </div>
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="settings-apply-reset" />
+          <span>保存并立即重开本局</span>
+        </label>
+      </div>
+      <div class="modal-footer space-between">
+        <button type="button" class="modal-btn danger-outline" id="btn-reset-match">新比赛（清零胜局）</button>
+        <div class="footer-right">
+          <button type="button" class="modal-btn cancel" data-close-modal="modal-settings">取消</button>
+          <button type="button" class="modal-btn save" id="btn-settings-save">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新比赛二次确认弹窗 -->
+  <div class="modal-backdrop" id="modal-reset-confirm" hidden>
+    <div class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
+      <div class="modal-head">
+        <h3 id="reset-confirm-title">确认开始新比赛？</h3>
+        <span>将清零双方胜局数与当前台面（不可撤销）</span>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn cancel" data-close-modal="modal-reset-confirm">取消</button>
+        <button type="button" class="modal-btn confirm" id="btn-reset-match-confirm">确认清零重开</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

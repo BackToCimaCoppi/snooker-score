@@ -1,0 +1,25 @@
+{
+  "name": "斯诺克 1v1 横屏记分牌",
+  "short_name": "斯诺克记分",
+  "description": "球房专用 1v1 横屏大字斯诺克电子记分牌，支持 5 套皮肤一键切换与离线使用",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0a4f2d",
+  "theme_color": "#127042",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
